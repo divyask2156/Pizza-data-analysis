@@ -1,0 +1,96 @@
+create database pizza;
+use pizza;
+select * from pizza_sales;
+-- kpi
+
+-- Q. total revenue
+select SUM(quantity*unit_price) AS Total_Revenue 
+from pizza_sales;
+
+-- Q. average order value
+select (SUM(total_price)/ COUNT(distinct order_id)) AS Avg_Order_Value from pizza_sales;
+
+-- Q. total pizza sold
+select SUM(quantity) AS Total_Pizza_sold from pizza_sales;
+
+-- Q. total orders
+select COUNT(distinct order_id) AS Total_orders from pizza_sales;
+
+-- Q. avegare pizza per order
+select CAST(CAST(SUM(quantity) AS decimal (10,2))/ 
+CAST(COUNT(distinct order_id) AS decimal(10,2)) AS decimal(10,2)) AS Avg_Pizza_Per_Order from pizza_sales;
+
+
+-- charts
+
+-- Q. daily trend for total orders
+select order_date AS Order_Day,
+COUNT(distinct order_id,'%DD-%MM-%YYYY') AS Total_Orders
+from pizza_sales
+group by order_date
+order by order_date;
+
+-- Q. hourly trend for total orders
+select HOUR(order_time) AS order_hours, SUM(quantity) AS total_pizzas_sold
+from pizza_sales
+group by HOUR(order_time)
+order by HOUR(order_time);
+ 
+-- Q.percentage of sales by pizza category
+select pizza_category,
+    ROUND(SUM(total_price), 2) AS total_revenue,
+    ROUND(SUM(total_price) * 100 / (select SUM(total_price) from pizza_sales), 2) AS PCT
+from pizza_sales 
+group by pizza_category;
+
+-- Q.% of sales by pizza size 
+select pizza_size , CAST(SUM(total_price) AS decimal(10,2))AS Total_Revenue, 
+CAST(SUM(total_price) *100/
+(select SUM(total_price) from pizza_sales)
+AS decimal (10,2)) AS PCT -- % of total sales
+from pizza_sales 
+group by pizza_size
+order by PCT desc;
+
+-- Q. total pizzas sold by pizza category.
+select pizza_category, SUM(quantity) AS total_pizzas_sold
+from pizza_sales
+group by  pizza_category;
+
+-- Q.a. top 5 best sellers by revenue.
+select pizza_name, SUM(total_price) AS Total_Revenue from pizza_sales
+group by pizza_name
+order by Total_Revenue desc
+limit 5;
+
+-- Q. b. bottom 5 best sellers by revenue. 
+select pizza_name, SUM(total_price) AS Total_Revenue from pizza_sales
+group by pizza_name
+order by Total_Revenue asc
+limit 5;
+
+-- Q. c.top 5 best sellers by total quantity
+select pizza_name, SUM(quantity) AS Total_Quantity from pizza_sales
+group by pizza_name
+order by Total_Quantity desc
+limit 5;
+
+-- Q. a. bottom 5 best sellers by total quantity
+select pizza_name, SUM(quantity) AS Total_Quantity from pizza_sales
+group by pizza_name
+order by Total_Quantity asc
+limit 5;
+
+-- Q. b. top 5 best sellers by total orders
+select pizza_name, COUNT(distinct order_id) AS Total_Orders from pizza_sales
+group by pizza_name
+order by Total_Orders desc
+limit 5;
+
+-- Q. c. bottom 5 best sellers by total orders
+select pizza_name, COUNT(distinct order_id) AS Total_Orders from pizza_sales
+group by pizza_name
+order by Total_Orders asc
+limit 5;
+
+
